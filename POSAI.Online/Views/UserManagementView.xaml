@@ -1,0 +1,140 @@
+<UserControl x:Class="POSAI.App.Views.UserManagementView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:POSAI.App.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:UserManagementViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:infra="clr-namespace:POSAI.App.Infrastructure"
+             mc:Ignorable="d"
+             Background="Transparent">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis"/>
+    </UserControl.Resources>
+    <DockPanel Margin="16">
+        <!-- Header -->
+        <TextBlock DockPanel.Dock="Top" Text="User Account Management" Style="{StaticResource Text.H1}" Margin="0,0,0,16"/>
+        
+        <!-- Status Bar -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" CornerRadius="4" Padding="12,8" Margin="0,16,0,0">
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{StaticResource Brush.Accent}" FontSize="12" FontWeight="SemiBold"/>
+        </Border>
+
+        <!-- Main Body -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="320"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Users List Panel -->
+            <DockPanel Grid.Column="0" Margin="0,0,16,0">
+                <TextBlock DockPanel.Dock="Top" Text="Registered User Accounts" Style="{StaticResource Text.H2}" Margin="0,0,0,8"/>
+                <infra:SafeDataGrid Style="{StaticResource DataGrid.Default}" ItemsSource="{Binding Users}" 
+                                  SelectedItem="{Binding SelectedUser}" IsReadOnly="True">
+                    <infra:SafeDataGrid.Columns>
+                        <DataGridTextColumn Header="Username" Binding="{Binding DisplayName}" Width="*"/>
+                        <DataGridTextColumn Header="Role"     Binding="{Binding UserRole}" Width="120"/>
+                        <DataGridTextColumn Header="Created By" Binding="{Binding CreatedBy}" Width="120"/>
+                        <DataGridTemplateColumn Header="Status" Width="180">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="{Binding DisplayStatus}"
+                                            Command="{Binding DataContext.ToggleLockoutCommand, RelativeSource={RelativeSource AncestorType=DataGrid}}"
+                                            CommandParameter="{Binding}"
+                                            Padding="10,2" Margin="2,0" Height="26" FontSize="11" FontWeight="SemiBold"
+                                            VerticalAlignment="Center" HorizontalAlignment="Center"
+                                            BorderThickness="0">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Background" Value="#1F2937"/>
+                                                <Setter Property="Foreground" Value="#E5E7EB"/>
+                                                <Setter Property="Template">
+                                                    <Setter.Value>
+                                                        <ControlTemplate TargetType="Button">
+                                                            <Border x:Name="border" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                                                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                            </Border>
+                                                            <ControlTemplate.Triggers>
+                                                                <Trigger Property="IsMouseOver" Value="True">
+                                                                    <Setter TargetName="border" Property="Opacity" Value="0.85"/>
+                                                                </Trigger>
+                                                            </ControlTemplate.Triggers>
+                                                        </ControlTemplate>
+                                                    </Setter.Value>
+                                                </Setter>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding DisplayStatus}" Value="Active">
+                                                        <Setter Property="Background" Value="#059669"/>
+                                                        <Setter Property="Foreground" Value="White"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding DisplayStatus}" Value="Locked">
+                                                        <Setter Property="Background" Value="#DC2626"/>
+                                                        <Setter Property="Foreground" Value="White"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding DisplayStatus}" Value="Locked (Manager Locked)">
+                                                        <Setter Property="Background" Value="#EA580C"/>
+                                                        <Setter Property="Foreground" Value="White"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding UserRole}" Value="SuperAdmin">
+                                                        <Setter Property="Background" Value="#374151"/>
+                                                        <Setter Property="IsEnabled" Value="False"/>
+                                                        <Setter Property="Opacity" Value="0.6"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </infra:SafeDataGrid.Columns>
+                </infra:SafeDataGrid>
+            </DockPanel>
+
+            <!-- Admin Action Form Sidebar -->
+            <Border Grid.Column="1" Background="{StaticResource Brush.Surface}" 
+                    BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                    Padding="20" CornerRadius="8">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Add User Form -->
+                    <TextBlock Grid.Row="0" Text="Create New Account" Style="{StaticResource Text.H2}" Margin="0,0,0,16"/>
+
+                    <TextBlock Grid.Row="1" Text="Username:" Style="{StaticResource Text.Body}" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,0,6" FontSize="11" FontWeight="SemiBold"/>
+                    <TextBox Grid.Row="2" Style="{StaticResource TextBox.Default}" Text="{Binding NewUsername, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
+
+                    <TextBlock Grid.Row="3" Text="Password:" Style="{StaticResource Text.Body}" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,0,6" FontSize="11" FontWeight="SemiBold"/>
+                    <TextBox Grid.Row="4" Style="{StaticResource TextBox.Default}" Text="{Binding NewPassword, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,16"/>
+
+                    <TextBlock Grid.Row="5" Text="User Role:" Style="{StaticResource Text.Body}" Foreground="{StaticResource Brush.TextMuted}" Margin="0,0,0,6" FontSize="11" FontWeight="SemiBold"/>
+                    <ComboBox Grid.Row="6" ItemsSource="{Binding Roles}" SelectedItem="{Binding NewRole}" Margin="0,0,0,24" Background="{StaticResource Brush.SurfaceAlt}" Foreground="{StaticResource Brush.Text}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"/>
+
+                    <Button Grid.Row="7" Content="Create Account" Style="{StaticResource Button.Primary}" Height="38" Command="{Binding CreateUserCommand}" Margin="0,0,0,24"/>
+
+                    <Separator Grid.Row="8" Background="{StaticResource Brush.Border}" Margin="0,0,0,20"/>
+
+                    <!-- Account Deletion -->
+                    <TextBlock Grid.Row="9" Text="Manage Selection" Style="{StaticResource Text.H2}" Margin="0,0,0,8"/>
+                    <StackPanel Grid.Row="10" Orientation="Vertical" VerticalAlignment="Top">
+                        <Button Content="Delete Selected Account" Style="{StaticResource Button.Primary}" Background="{StaticResource Brush.Danger}" BorderBrush="{StaticResource Brush.Danger}" Height="38" Command="{Binding DeleteUserCommand}" Margin="0,0,0,8"/>
+                        <Button Content="Lock / Unlock Account" Visibility="{Binding IsSuperAdmin, Converter={StaticResource BoolToVis}}" Style="{StaticResource Button.Primary}" Background="{StaticResource Brush.Warning}" BorderBrush="{StaticResource Brush.Warning}" Height="38" Command="{Binding ToggleLockoutCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

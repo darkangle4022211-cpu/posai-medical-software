@@ -1,0 +1,102 @@
+<UserControl x:Class="POSAI.App.Views.SalesRecordView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:POSAI.App.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:SalesRecordViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:infra="clr-namespace:POSAI.App.Infrastructure"
+             mc:Ignorable="d"
+             Background="Transparent">
+    <DockPanel Margin="16">
+        <!-- Title and Open Folder Header -->
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <StackPanel Grid.Column="0" Orientation="Horizontal">
+                <TextBlock Text="Sales Record" Style="{StaticResource Text.H1}" VerticalAlignment="Center"/>
+                <TextBlock Text="(Ctrl+S from any view)" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </StackPanel>
+            <Button Grid.Column="1" Content="Open Record Folder" Style="{StaticResource Button.Secondary}"
+                    Command="{Binding OpenRecordFolderCommand}" Padding="12,6"/>
+        </Grid>
+
+        <!-- Search Bar (Invoices filter) -->
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" Padding="12" CornerRadius="6" Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource TextBox.Default}"
+                         Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="SearchBox_KeyDown"
+                         Tag="Search invoices by invoice number or customer name..."/>
+                <Button Grid.Column="1" Content="Search" Style="{StaticResource Button.Primary}"
+                        Margin="8,0,0,0" Command="{Binding SearchInvoicesCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- Tabbed panel for Invoices vs Out of Stock Items -->
+        <TabControl>
+            <!-- Tab 1: Historical Invoices -->
+            <TabItem Header="Sold Invoices">
+                <infra:SafeDataGrid Style="{StaticResource DataGrid.Default}"
+                                    ItemsSource="{Binding Invoices}"
+                                    MouseDoubleClick="InvoicesGrid_MouseDoubleClick"
+                                    x:Name="InvoicesGrid"
+                                    Margin="0,8,0,0">
+                    <infra:SafeDataGrid.Columns>
+                        <DataGridTextColumn Header="Invoice Code" Binding="{Binding InvoiceNo}" Width="150">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Date" Binding="{Binding InvoiceDate, StringFormat=yyyy-MM-dd HH:mm}" Width="140"/>
+                        <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName, FallbackValue='Walk-in'}" Width="150"/>
+                        <DataGridTextColumn Header="Grand Total" Binding="{Binding GrandTotal, StringFormat=Rs. {0:N2}}" Width="120">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                    <Setter Property="FontWeight" Value="SemiBold"/>
+                                    <Setter Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Payment" Binding="{Binding PaymentMethod}" Width="90"/>
+                        <DataGridTextColumn Header="Status" Binding="{Binding PaymentStatus}" Width="90"/>
+                        <DataGridTextColumn Header="Sold Items Preview" Binding="{Binding MedicinesList}" Width="*"/>
+                    </infra:SafeDataGrid.Columns>
+                </infra:SafeDataGrid>
+            </TabItem>
+
+            <!-- Tab 2: Sold Out Products (Out of stock) -->
+            <TabItem Header="Sold Out Products">
+                <infra:SafeDataGrid Style="{StaticResource DataGrid.Default}"
+                                    ItemsSource="{Binding SoldOutProducts}"
+                                    Margin="0,8,0,0">
+                    <infra:SafeDataGrid.Columns>
+                        <DataGridTextColumn Header="Product Name" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="120"/>
+                        <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="140"/>
+                        <DataGridTextColumn Header="Manufacturer" Binding="{Binding Manufacturer}" Width="150"/>
+                        <DataGridTextColumn Header="Reorder Level" Binding="{Binding ReorderLevel}" Width="110"/>
+                        <DataGridTemplateColumn Width="110">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Buy/Restock" Style="{StaticResource Button.Nav}" 
+                                            Foreground="{StaticResource Brush.Accent}" Padding="6,2" Height="Auto"
+                                            Command="{Binding DataContext.RestockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </infra:SafeDataGrid.Columns>
+                </infra:SafeDataGrid>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,124 @@
+<UserControl x:Class="POSAI.App.Views.SupportView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:POSAI.App.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:SupportViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="Transparent">
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid Margin="24" MaxWidth="920" HorizontalAlignment="Left">
+            <StackPanel>
+                
+                <!-- Page Title Header -->
+                <StackPanel Margin="0,0,0,20">
+                    <TextBlock Text="Help &amp; Customer Support" Style="{StaticResource Text.H1}" FontSize="24" FontWeight="Bold" Foreground="{StaticResource Brush.Text}"/>
+                    <TextBlock Text="Need assistance or experiencing an issue with POSAI Medical Software? Our dedicated support team is here to help."
+                               Style="{StaticResource Text.Muted}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                </StackPanel>
+
+                <!-- Online Software Update Card -->
+                <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center">
+                            <Button Content="🔄 Check for Updates Now" Style="{StaticResource Button.Primary}" Command="{Binding CheckForUpdatesCommand}" Padding="16,10" FontWeight="Bold"/>
+                        </StackPanel>
+                        <StackPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="🚀" FontSize="20" Margin="0,0,8,0"/>
+                                <TextBlock Text="POSAI Cloud Software Auto-Updater" Style="{StaticResource Text.H2}" FontSize="16" FontWeight="Bold"/>
+                            </StackPanel>
+                            <TextBlock Text="Check for the latest features, security patches, and cloud database performance updates." Style="{StaticResource Text.Muted}" FontSize="12"/>
+                        </StackPanel>
+                    </DockPanel>
+                </Border>
+
+                <!-- Status Banner -->
+                <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1" CornerRadius="8" Padding="14,12" Margin="0,0,0,20"
+                        Visibility="{Binding StatusMessage, Converter={StaticResource NullToVis}}">
+                    <DockPanel>
+                        <TextBlock Text="ℹ" FontSize="18" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                    </DockPanel>
+                </Border>
+
+                <!-- Direct Contact Card -->
+                <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" Padding="20" CornerRadius="10" Margin="0,0,0,20">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="✉" FontSize="20" Foreground="{DynamicResource Brush.Accent}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                            <TextBlock Text="Official Support Email" Style="{StaticResource Text.H2}" FontSize="16" FontWeight="Bold"/>
+                        </StackPanel>
+                        <TextBlock Text="Direct contact email for POSAI technical support, bug reports, and assistance:" Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,0,0,12" TextWrapping="Wrap"/>
+                        
+                        <WrapPanel VerticalAlignment="Center">
+                            <!-- Clickable Gmail Link Badge -->
+                            <Button Command="{Binding OpenGmailWebCommand}" Cursor="Hand" ToolTip="Click to open Gmail compose window directly" Margin="0,0,12,8" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1" Padding="12,8">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Text="🌐 axovion.io@gmail.com" Foreground="{DynamicResource Brush.Accent}" FontFamily="Consolas" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                                    <TextBlock Text=" (Click to open Gmail)" Foreground="{DynamicResource Brush.TextMuted}" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Button>
+
+                            <Button Content="🌐 Open Gmail Inbox" Style="{StaticResource Button.Primary}" Command="{Binding OpenGmailWebCommand}" Padding="14,8" Margin="0,0,8,8"/>
+                            <Button Content="📋 Copy Email" Style="{StaticResource Button.Secondary}" Command="{Binding CopyEmailCommand}" Padding="12,8" Margin="0,0,8,8"/>
+                            <Button Content="✉ Desktop Mail App" Style="{StaticResource Button.Secondary}" Command="{Binding OpenEmailClientCommand}" Padding="12,8" Margin="0,0,0,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Report an Issue Form -->
+                <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" Padding="24" CornerRadius="10">
+                    <StackPanel>
+                        <TextBlock Text="Submit Support Request" Style="{StaticResource Text.H2}" FontSize="18" FontWeight="Bold" Margin="0,0,4,0"/>
+                        <TextBlock Text="Fill out the details below to generate a formatted support report directly to axovion.io@gmail.com." Style="{StaticResource Text.Muted}" FontSize="12" Margin="0,0,0,20" TextWrapping="Wrap"/>
+
+                        <!-- Issue Category -->
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="Issue Category *" Style="{StaticResource Text.Muted}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" 
+                                      MinHeight="38" Padding="10,8" Background="{DynamicResource Brush.Surface}" Foreground="{DynamicResource Brush.Text}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Sender / Pharmacy Name -->
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="Your Name / Pharmacy Name" Style="{StaticResource Text.Muted}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding SenderName, UpdateSourceTrigger=PropertyChanged}" 
+                                     MinHeight="38" Padding="10,8" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Contact Email -->
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="Your Contact Email Address (For Response)" Style="{StaticResource Text.Muted}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding SenderEmail, UpdateSourceTrigger=PropertyChanged}" 
+                                     MinHeight="38" Padding="10,8" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+
+                        <!-- Message Description -->
+                        <StackPanel Margin="0,0,0,16">
+                            <TextBlock Text="Problem Description &amp; Details *" Style="{StaticResource Text.Muted}" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MessageText, UpdateSourceTrigger=PropertyChanged}" 
+                                     MinHeight="120" TextWrapping="Wrap" AcceptsReturn="True" VerticalContentAlignment="Top" Padding="10,8"/>
+                        </StackPanel>
+
+                        <!-- Diagnostic Checkbox -->
+                        <CheckBox IsChecked="{Binding IncludeDiagnosticLog}" Foreground="{StaticResource Brush.Text}" Margin="0,0,0,20" VerticalContentAlignment="Center">
+                            <TextBlock Text="Attach System Diagnostic Details (OS version, machine name, runtime info for faster troubleshooting)" FontSize="12" TextWrapping="Wrap"/>
+                        </CheckBox>
+
+                        <!-- Submit Button -->
+                        <WrapPanel>
+                            <Button Content="🚀 Send Ticket via Web Gmail (axovion.io@gmail.com)" Style="{StaticResource Button.Primary}" 
+                                    Command="{Binding SendSupportTicketCommand}" MinHeight="42" FontSize="14" FontWeight="Bold" Padding="20,10" Margin="0,0,12,8"/>
+                            
+                            <Button Content="📋 Copy Ticket Text" Style="{StaticResource Button.Secondary}" 
+                                    Command="{Binding CopyEmailCommand}" MinHeight="42" FontSize="13" Padding="16,10" Margin="0,0,0,8"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+            </StackPanel>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

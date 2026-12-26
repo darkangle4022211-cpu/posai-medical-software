@@ -1,0 +1,31 @@
+<Window x:Class="POSAI.App.Views.LicenseSuspendedWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:viewmodels="clr-namespace:POSAI.App.ViewModels"
+        mc:Ignorable="d"
+        Title="License Suspended" Height="300" Width="450"
+        WindowStartupLocation="CenterScreen"
+        ResizeMode="NoResize"
+        Background="{StaticResource Brush.Background}"
+        Topmost="True">
+    
+    <Window.DataContext>
+        <viewmodels:LicenseSuspendedViewModel/>
+    </Window.DataContext>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="ACCESS DENIED" Foreground="Red" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+        
+        <TextBlock Grid.Row="1" Text="{Binding ErrorMessage}" Foreground="{StaticResource Brush.Text}" FontSize="16" TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Center"/>
+        
+        <Button Grid.Row="2" Content="Exit Application" Command="{Binding ExitAppCommand}" Style="{StaticResource Button.Danger}" HorizontalAlignment="Center" Width="150" Height="40" Margin="0,20,0,0"/>
+    </Grid>
+</Window>

@@ -1,0 +1,103 @@
+<UserControl x:Class="POSAI.App.Views.CustomerListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:POSAI.App.ViewModels"
+             d:DataContext="{d:DesignInstance Type=vm:CustomerListViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             xmlns:infra="clr-namespace:POSAI.App.Infrastructure"
+             Background="Transparent">
+    <DockPanel Margin="16">
+        <TextBlock DockPanel.Dock="Top" Text="Customers" Style="{StaticResource Text.H1}" Margin="0,0,0,12"/>
+        <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Grid.Column="0" Style="{StaticResource TextBox.Default}"
+                     Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"/>
+            <Button Grid.Column="1" Content="Search" Style="{StaticResource Button.Primary}" Margin="8,0,0,0" Command="{Binding RefreshCommand}"/>
+            <Button Grid.Column="2" Content="+ New"   Style="{StaticResource Button.Secondary}" Margin="8,0,0,0" Command="{Binding NewCommand}"/>
+        </Grid>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="280"/>
+            </Grid.ColumnDefinitions>
+            <DockPanel Grid.Column="0" Margin="0,0,6,0">
+                <TextBlock DockPanel.Dock="Top" Text="All customers" Style="{StaticResource Text.H2}" Margin="0,0,0,8"/>
+                <infra:SafeDataGrid Style="{StaticResource DataGrid.Default}" ItemsSource="{Binding Customers}" 
+                          SelectedItem="{Binding SelectedCustomer}" RowEditEnding="DataGrid_RowEditEnding">
+                    <infra:SafeDataGrid.Columns>
+                        <DataGridTextColumn Header="Name"  Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="120"/>
+                        <DataGridTextColumn Header="Balance"
+                                             Binding="{Binding CurrentBalance, Mode=TwoWay, UpdateSourceTrigger=LostFocus, StringFormat={}{0:N2}}"
+                                             Width="120"/>
+                    </infra:SafeDataGrid.Columns>
+                </infra:SafeDataGrid>
+            </DockPanel>
+            <DockPanel Grid.Column="1" Margin="6,0,6,0">
+                <TextBlock DockPanel.Dock="Top" Text="Outstanding (udhaar)" Style="{StaticResource Text.H2}" Margin="0,0,0,8"/>
+                <infra:SafeDataGrid Style="{StaticResource DataGrid.Default}" ItemsSource="{Binding Outstanding}"
+                          SelectedItem="{Binding SelectedOutstanding}" IsReadOnly="True">
+                    <infra:SafeDataGrid.Columns>
+                        <DataGridTextColumn Header="Name"  Binding="{Binding CustomerName}" Width="*"/>
+                        <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="100"/>
+                        <DataGridTextColumn Header="Open invoices" Binding="{Binding UnpaidInvoiceCount}" Width="100"/>
+                        <DataGridTextColumn Header="Owes"  Binding="{Binding CurrentBalance, Converter={StaticResource Currency}}" Width="120"/>
+                    </infra:SafeDataGrid.Columns>
+                </infra:SafeDataGrid>
+            </DockPanel>
+            
+            <!-- Record Payment / Balance Sidebar Panel -->
+            <Border Grid.Column="2" Background="{StaticResource Brush.Surface}" 
+                    BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                    Margin="6,0,0,0" Padding="16" CornerRadius="6"
+                    Visibility="{Binding SelectedCustomer, Converter={StaticResource NullToVis}}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                    </Grid.RowDefinitions>
+
+                    <TextBlock Grid.Row="0" Text="Customer Balance &amp; Payment" Style="{StaticResource Text.H2}" Margin="0,0,0,4"/>
+                    <TextBlock Grid.Row="1" Text="{Binding SelectedCustomer.Name}" 
+                               Style="{StaticResource Text.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                    <TextBlock Grid.Row="2" Text="Current Balance" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                    <TextBlock Grid.Row="3" Text="{Binding SelectedCustomer.CurrentBalance, Converter={StaticResource Currency}}" 
+                               Style="{StaticResource Text.H2}" Margin="0,0,0,12"/>
+
+                    <TextBlock Grid.Row="4" Text="Action Type" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                    <ComboBox Grid.Row="5" Margin="0,0,0,12"
+                              ItemsSource="{Binding TransactionTypes}"
+                              SelectedItem="{Binding SelectedTransactionType, Mode=TwoWay}"/>
+
+                    <TextBlock Grid.Row="6" Text="Amount" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                    <TextBox Grid.Row="7" Style="{StaticResource TextBox.Default}"
+                             Text="{Binding AmountPaid, UpdateSourceTrigger=PropertyChanged}"
+                             PreviewKeyDown="AmountPaid_PreviewKeyDown" Margin="0,0,0,12"/>
+
+                    <TextBlock Grid.Row="8" Text="Updated Balance" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                    <TextBlock Grid.Row="9" Text="{Binding RemainingBalance, Converter={StaticResource Currency}}" 
+                               Style="{StaticResource Text.H2}" Foreground="{StaticResource Brush.Accent}" Margin="0,0,0,16" VerticalAlignment="Top"/>
+
+                    <Button Grid.Row="9" Content="Save Transaction" Style="{StaticResource Button.Success}"
+                            Command="{Binding SavePaymentCommand}" VerticalAlignment="Bottom" Height="36"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

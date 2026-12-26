@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>POSAI Pharmacy POS - User Guide</title>
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            line-height: 1.6;
+            color: #333333;
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+        h1 {
+            font-size: 32px;
+            color: #1a1d20;
+            border-bottom: 2px solid #33363d;
+            padding-bottom: 10px;
+            margin-bottom: 5px;
+        }
+        h2 {
+            font-size: 20px;
+            color: #1a1d20;
+            margin-top: 30px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 5px;
+        }
+        h3 {
+            font-size: 16px;
+            color: #2b303a;
+            margin-top: 20px;
+        }
+        .subtitle {
+            font-size: 16px;
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            border: 1px solid #dee2e6;
+            padding: 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        code {
+            font-family: Consolas, monospace;
+            background-color: #f1f3f5;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        ul, ol {
+            padding-left: 20px;
+        }
+        li {
+            margin-bottom: 8px;
+        }
+        .note {
+            background-color: #e8f4fd;
+            border-left: 4px solid #4d90fe;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 4px 4px 0;
+        }
+        .note-title {
+            font-weight: bold;
+            color: #1a53a1;
+            margin-bottom: 5px;
+        }
+        .step {
+            margin-bottom: 25px;
+        }
+        .step-title {
+            font-weight: bold;
+            font-size: 15px;
+            margin-bottom: 5px;
+            color: #1a1d20;
+        }
+        @media print {
+            body {
+                margin: 20px;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>POSAI Pharmacy POS</h1>
+    <div class="subtitle">Complete User Manual &amp; Verification Guide</div>
+
+    <div class="note">
+        <div class="note-title">About this Document</div>
+        This manual guide explains how the POSAI software works and describes how to verify all system features (billing, FEFO rules, AI suggestions, returns, and backups).
+    </div>
+
+    <h2>1. Keyboard Shortcuts (95% Keyboard-Driven Navigation)</h2>
+    <p>POSAI is optimized for high-speed checkout counters, allowing cashiers to run all operations without leaving the keyboard.</p>
+    
+    <table>
+        <thead>
+            <tr>
+                <th>Key / Hotkey</th>
+                <th>Action</th>
+                <th>Description</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td><code>F1</code></td>
+                <td>Select Billing Counter</td>
+                <td>Focuses the barcode input box on the billing screen.</td>
+            </tr>
+            <tr>
+                <td><code>F2</code></td>
+                <td>Hold Bill</td>
+                <td>Parks the current cart in the database to serve another customer.</td>
+            </tr>
+            <tr>
+                <td><code>F3</code></td>
+                <td>Search Medicine</td>
+                <td>Opens the popup to search the medicine database by name/composition.</td>
+            </tr>
+            <tr>
+                <td><code>F4</code></td>
+                <td>Pay &amp; Checkout</td>
+                <td>Finalizes the transaction, prints the receipt, and updates inventory.</td>
+            </tr>
+            <tr>
+                <td><code>F5</code></td>
+                <td>Reprint Receipt</td>
+                <td>Reprints the last checkout invoice.</td>
+            </tr>
+            <tr>
+                <td><code>F6</code></td>
+                <td>Navigate to Stock List</td>
+                <td>Switches views to display the master inventory product list.</td>
+            </tr>
+            <tr>
+                <td><code>Esc</code></td>
+                <td>Clear Cart</td>
+                <td>Resets the current billing transaction cart.</td>
+            </tr>
+            <tr>
+                <td><code>Delete</code></td>
+                <td>Remove Item</td>
+                <td>Deletes the selected medicine row from the active cart.</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <h2>2. Feature Walkthrough &amp; Operations</h2>
+
+    <h3>A. Billing Counter Operations</h3>
+    <div class="step">
+        <div class="step-title">1. Adding Items via Barcode</div>
+        <p>Ensure the barcode textbox is focused (or press <code>F1</code>). Scan or type a pre-seeded barcode (e.g., <code>11111111</code> for Panadol 500mg, or <code>22222222</code> for Brufen 400mg) and press <code>Enter</code>. The item will appear in the cart grid.</p>
+    </div>
+    <div class="step">
+        <div class="step-title">2. Searching Items (F3)</div>
+        <p>Press <code>F3</code> to display the search popup. Type a generic composition or medicine name (e.g. <code>Paracetamol</code>). Double-click a row to add it to the cart.</p>
+    </div>
+    <div class="step">
+        <div class="step-title">3. Out of Stock Suggestions (AI Panel)</div>
+        <p>Search (<code>F3</code>) for <code>Augmentin 625mg</code> (seeded with 0 stock) and select it. The right-hand suggestions panel will automatically load generic alternative suggestions (like <i>Amoxil 500mg</i>) to suggest to the patient.</p>
+    </div>
+    <div class="step">
+        <div class="step-title">4. Completing Checkout (F4)</div>
+        <p>Review the vertical totals panel (Subtotal, Tax, Paid, Due). Input the Paid amount and press <code>F4</code> to commit the sale. The transaction is committed safely, and a receipt is printed.</p>
+    </div>
+
+    <h3>B. Purchase Receipts (Restocking)</h3>
+    <p>Go to the <b>Purchase</b> tab. Select a Supplier, select a Medicine, type a new Batch Number, select the Expiry Date, input the Quantity, purchase cost, and retail price (MRP), and click <b>Save batch</b>. This replenishes stock levels in the database.</p>
+
+    <h3>C. Processing Returns</h3>
+    <p>Go to the <b>Returns</b> tab. Input the original Invoice Number (e.g. <code>INV-20260712-0001</code>) and click Load. Set the quantity returned, and click Commit. The inventory is returned directly to its original batch, maintaining FEFO accuracy.</p>
+
+    <h3>D. AI Business Assistant Chat</h3>
+    <p>Go to the <b>AI Assistant</b> tab on the sidebar. This dashboard is powered by the database context and the Groq AI model. You can type questions in natural language such as:</p>
+    <ul>
+        <li><i>"How much did we sell today?"</i> (displays today's invoice counts, gross total, and cash vs credit split).</li>
+        <li><i>"Which items are running low on stock?"</i> (lists items currently below reorder safety thresholds).</li>
+        <li><i>"Do we have any expiring batches?"</i> (displays inventory batches expiring within the next 90 days).</li>
+        <li><i>"What is the total outstanding udhaar?"</i> (lists customers who owe money and their respective balances).</li>
+    </ul>
+
+    <h2>3. Business Logic &amp; Verification Rules</h2>
+
+    <h3>A. FEFO (First Expiry, First Out) Validation</h3>
+    <p>During a sale checkout, the database evaluates all active batches for the selected medicine and automatically decrements stock from the batch expiring first (earliest expiry date). Expired batches are automatically excluded from checkout to prevent selling expired drugs.</p>
+
+    <h3>B. ACID Transaction Rollback</h3>
+    <p>If any single medicine in a cart exceeds the available stock levels during checkout, the entire invoice transaction fails and rolls back, preventing incorrect stock decrements and maintaining database integrity.</p>
+
+    <h3>C. Offline Database Backups</h3>
+    <p>The scheduler automatically backs up the SQLite database locally and pushes a copy to a simulated cloud folder (<code>%LocalAppData%\POSAI\SimulatedCloud\</code>) when the backup credentials are set to <code>"mock"</code>.</p>
+
+</body>
+</html>

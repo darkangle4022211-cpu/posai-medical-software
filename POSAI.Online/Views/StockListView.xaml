@@ -1,0 +1,172 @@
+<UserControl x:Class="POSAI.App.Views.StockListView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:POSAI.App.ViewModels"
+             xmlns:dto="clr-namespace:POSAI.Core.DTOs;assembly=POSAI.Core"
+             d:DataContext="{d:DesignInstance Type=vm:StockListViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="Transparent">
+    <Grid>
+        <DockPanel Margin="16">
+            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
+                <TextBlock Text="Stock" Style="{StaticResource Text.H1}" VerticalAlignment="Center"/>
+                <TextBlock Text="(F6 from any view)" Style="{StaticResource Text.Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+            </StackPanel>
+            <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="150"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Grid.Column="0" Style="{StaticResource TextBox.Default}"
+                         Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
+                         KeyDown="SearchBox_KeyDown"/>
+                <ComboBox Grid.Column="1" Margin="8,0,0,0"
+                          ItemsSource="{Binding CategoryFilters}"
+                          SelectedItem="{Binding SelectedCategoryFilter}"/>
+                <Button Grid.Column="2" Content="Search" Style="{StaticResource Button.Primary}"
+                        Margin="8,0,0,0" Command="{Binding SearchCommand}"/>
+                <Button Grid.Column="3" Content="+ New Product" Style="{StaticResource Button.Success}"
+                        Margin="8,0,0,0" Command="{Binding ShowAddProductCommand}"/>
+            </Grid>
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+     
+                <DataGrid Grid.Row="0" Style="{StaticResource DataGrid.Default}"
+                          ItemsSource="{Binding Results}"
+                          SelectedItem="{Binding SelectedMedicine}"
+                          SelectionMode="Single"
+                          SelectionUnit="FullRow">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="100"/>
+                        <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="110"/>
+                        <DataGridTextColumn Header="Manufacturer" Binding="{Binding Manufacturer}" Width="130"/>
+                        <DataGridTextColumn Header="MRP" Binding="{Binding MRP, StringFormat={}{0:N2}}" Width="70"/>
+                        <DataGridTextColumn Header="Available" Binding="{Binding AvailableOnHand, StringFormat={}{0:N0}}" Width="80">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                    <Setter Property="Foreground" Value="{Binding AvailableOnHand, Converter={StaticResource StockLevelToColor}}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Expired" Binding="{Binding ExpiredOnHand, StringFormat={}{0:N0}}" Width="70">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                    <Setter Property="Foreground" Value="{Binding ExpiredOnHand, Converter={StaticResource ExpiredToColor}}"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTextColumn Header="Earliest expiry" Binding="{Binding EarliestExpiry, StringFormat=yyyy-MM-dd}" Width="110"/>
+                        <DataGridTemplateColumn Width="90">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Buy/Restock" Style="{StaticResource Button.Nav}" 
+                                            Foreground="{StaticResource Brush.Accent}" Padding="4,2" Height="Auto"
+                                            Command="{Binding DataContext.RestockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+    
+                <!-- Batches Bottom Panel -->
+                <Border Grid.Row="1" Background="{StaticResource Brush.Surface}" 
+                        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1"
+                        Margin="0,12,0,0" Padding="12" CornerRadius="6" Height="150"
+                        Visibility="{Binding SelectedMedicine, Converter={StaticResource NullToVis}}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="280"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+    
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                            <TextBlock Text="Batch Inventory" Style="{StaticResource Text.H2}" Margin="0,0,0,4"/>
+                            <TextBlock Text="{Binding SelectedMedicine.Name, FallbackValue='Select a medicine to view batches'}" 
+                                       Style="{StaticResource Text.Muted}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                            <Button Content="+ Add Stock (Purchase)" Style="{StaticResource Button.Secondary}"
+                                    Command="{Binding AddBatchCommand}" HorizontalAlignment="Left" Height="28" Padding="10,2"/>
+                        </StackPanel>
+    
+                        <DataGrid Grid.Column="1" Style="{StaticResource DataGrid.Default}"
+                                   ItemsSource="{Binding Batches}"
+                                   HeadersVisibility="Column"
+                                   AutoGenerateColumns="False"
+                                   RowEditEnding="BatchesGrid_RowEditEnding"
+                                   x:Name="BatchesGrid">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Batch No" Binding="{Binding BatchNo, UpdateSourceTrigger=LostFocus}" Width="150"/>
+                                <DataGridTextColumn Header="Expiry" Binding="{Binding ExpiryDate, StringFormat=yyyy-MM-dd, UpdateSourceTrigger=LostFocus}" Width="130"/>
+                                <DataGridTextColumn Header="Stock" Binding="{Binding QuantityOnHand, StringFormat={}{0:N0}, UpdateSourceTrigger=LostFocus}" Width="100"/>
+                                <DataGridTextColumn Header="MRP" Binding="{Binding MRP, StringFormat={}{0:N2}, UpdateSourceTrigger=LostFocus}" Width="110"/>
+                                <DataGridTextColumn Header="Payment" Binding="{Binding PaymentMethod, UpdateSourceTrigger=LostFocus}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </DockPanel>
+
+        <!-- Overlay Dialog for Adding Product -->
+        <Grid Background="#B0000000" Visibility="{Binding IsAddingProduct, Converter={StaticResource BoolToVis}}">
+            <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" Width="450" Height="450" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20" CornerRadius="4">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <TextBlock Grid.Row="0" Text="Add New Product / Medicine" Style="{StaticResource Text.H2}" Margin="0,0,0,16"/>
+                    
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Product Name" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding NewProductName, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                            
+                            <TextBlock Text="Barcode" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding NewProductBarcode, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                            
+                            <TextBlock Text="Category" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding NewProductCategory}" Margin="0,0,0,12"/>
+                            
+                            <TextBlock Text="Active Composition (Ingredients)" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding NewProductComposition, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                            
+                            <TextBlock Text="Manufacturer" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding NewProductManufacturer, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                            
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,8,0">
+                                    <TextBlock Text="Tax Rate %" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                    <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding NewProductTaxRatePct, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="8,0,0,0">
+                                    <TextBlock Text="Reorder Level" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                    <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding NewProductReorderLevel, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N0}}"/>
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </ScrollViewer>
+                    
+                    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                        <Button Content="Cancel" Style="{StaticResource Button.Secondary}" Command="{Binding HideAddProductCommand}" Width="80" Margin="0,0,8,0"/>
+                        <Button Content="Save" Style="{StaticResource Button.Primary}" Command="{Binding SaveNewProductCommand}" Width="80"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,97 @@
+<Window x:Class="POSAI.App.Views.ReturnDetailsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:infra="clr-namespace:POSAI.App.Infrastructure"
+        mc:Ignorable="d"
+        Title="Return Details" Height="500" Width="650"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{StaticResource Brush.Background}"
+        Foreground="{StaticResource Brush.Text}"
+        FontFamily="{StaticResource Font.UI}"
+        BorderBrush="{StaticResource Brush.Border}" BorderThickness="1">
+    
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <DockPanel Grid.Row="0" Margin="0,0,0,16">
+            <StackPanel>
+                <TextBlock Text="Return Details" Style="{StaticResource Text.H1}"/>
+                <TextBlock x:Name="TxtReturnNo" Text="RET-XXXX" Style="{StaticResource Text.H2}" Foreground="{StaticResource Brush.Accent}"/>
+            </StackPanel>
+        </DockPanel>
+
+        <!-- Metadata Section -->
+        <Border Grid.Row="1" Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="16" Margin="0,0,0,16">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <StackPanel Grid.Column="0" Grid.Row="0" Margin="0,0,0,10">
+                    <TextBlock Text="Return Date/Time" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock x:Name="TxtDate" Text="2026-07-14 12:00:00" Style="{StaticResource Text.Body}" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Grid.Row="0" Margin="0,0,0,10">
+                    <TextBlock Text="Original Invoice" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock x:Name="TxtInvoiceNo" Text="INV-XXXX" Style="{StaticResource Text.Body}" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="0" Grid.Row="1" Margin="0,0,0,10">
+                    <TextBlock Text="Customer" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock x:Name="TxtCustomer" Text="Walk-in" Style="{StaticResource Text.Body}" FontWeight="SemiBold"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Grid.Row="1" Margin="0,0,0,10">
+                    <TextBlock Text="Refund Amount" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock x:Name="TxtRefund" Text="Rs. 0.00" Style="{StaticResource Text.Body}" FontWeight="Bold" Foreground="{StaticResource Brush.Accent}" FontSize="15"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="0" Grid.ColumnSpan="2" Grid.Row="2">
+                    <TextBlock Text="Notes / Reason" Style="{StaticResource Text.Muted}"/>
+                    <TextBlock x:Name="TxtNotes" Text="None" Style="{StaticResource Text.Body}" TextWrapping="Wrap" MaxHeight="60"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Return Items Table -->
+        <DockPanel Grid.Row="2" Margin="0,0,0,16">
+            <TextBlock DockPanel.Dock="Top" Text="Returned Items" Style="{StaticResource Text.H2}" Margin="0,0,0,8"/>
+            <infra:SafeDataGrid x:Name="GridItems" Style="{StaticResource DataGrid.Default}" IsReadOnly="True" AutoGenerateColumns="False" HeadersVisibility="Column">
+                <infra:SafeDataGrid.Columns>
+                    <DataGridTextColumn Header="Medicine" Binding="{Binding MedicineName}" Width="*"/>
+                    <DataGridTextColumn Header="Batch"    Binding="{Binding BatchNo}" Width="120"/>
+                    <DataGridTextColumn Header="Unit Price" Binding="{Binding UnitPrice, StringFormat={}{0:N2}}" Width="100"/>
+                    <DataGridTextColumn Header="Returned Qty" Binding="{Binding Quantity, StringFormat={}{0:N0}}" Width="100"/>
+                    <DataGridTextColumn Header="Refund" Binding="{Binding LineRefund, StringFormat={}{0:N2}}" Width="100">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                <Setter Property="Foreground" Value="{StaticResource Brush.Accent}"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
+                </infra:SafeDataGrid.Columns>
+            </infra:SafeDataGrid>
+        </DockPanel>
+
+        <!-- Footer Buttons -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right">
+            <Button Content="Close" Style="{StaticResource Button.Primary}" Width="100" Click="CloseButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

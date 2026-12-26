@@ -1,0 +1,43 @@
+<Window x:Class="POSAI.App.Views.LicenseActivationWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Activate POS License"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        Width="480" SizeToContent="Height">
+
+    <Border Background="{StaticResource Brush.Surface}" BorderBrush="{StaticResource Brush.Accent}" BorderThickness="1.5" CornerRadius="12" Padding="28">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="30" Direction="0" ShadowDepth="0" Opacity="0.5" Color="#3B82F6"/>
+        </Border.Effect>
+
+        <StackPanel>
+            <!-- Header Icon & Title -->
+            <TextBlock Text="&#xE735;" FontFamily="Segoe MDL2 Assets" FontSize="48" Foreground="{StaticResource Brush.Accent}" HorizontalAlignment="Center" Margin="0,0,0,12"/>
+            <TextBlock Text="Activate Store License" FontSize="22" FontWeight="Bold" Foreground="{StaticResource Brush.Text}" HorizontalAlignment="Center" Margin="0,0,0,6"/>
+            <TextBlock Text="Please enter the Registered Store Name provided by the administrator to link this terminal to Cloud Licensing." 
+                       Foreground="{StaticResource Brush.TextMuted}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,20"/>
+
+            <!-- Store Name Input -->
+            <TextBlock Text="Registered Store Name:" Foreground="{StaticResource Brush.TextMuted}" FontSize="11" FontWeight="Bold" Margin="0,0,0,6"/>
+            <TextBox x:Name="StoreNameTextBox" Style="{StaticResource TextBox.Default}" Height="40" Margin="0,0,0,16" Padding="10,6" FontSize="13" Foreground="{StaticResource Brush.Text}" Background="{StaticResource Brush.SurfaceAlt}" VerticalContentAlignment="Center"/>
+
+            <!-- Error Message -->
+            <TextBlock x:Name="ErrorMessageTextBlock" Foreground="{StaticResource Brush.Danger}" FontSize="12" TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,16" Visibility="Collapsed"/>
+
+            <!-- Action Buttons -->
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="12"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <Button x:Name="ActivateButton" Grid.Column="0" Content="Activate Terminal" Style="{StaticResource Button.Primary}" Height="40" Click="ActivateButton_Click" IsDefault="True"/>
+                <Button x:Name="CancelButton" Grid.Column="2" Content="Cancel" Style="{StaticResource Button.Secondary}" Height="40" Click="CancelButton_Click" IsCancel="True"/>
+            </Grid>
+        </StackPanel>
+    </Border>
+</Window>

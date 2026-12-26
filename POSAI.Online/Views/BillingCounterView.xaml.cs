@@ -1,0 +1,112 @@
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using POSAI.App.ViewModels;
+using POSAI.Core.DTOs;
+
+namespace POSAI.App.Views;
+
+public partial class BillingCounterView : UserControl
+{
+    public BillingCounterView()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => BarcodeTextBox.Focus();
+    }
+
+    private void BarcodeTextBox_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            if (DataContext is not BillingCounterViewModel vm) return;
+            if (vm.ScanBarcodeCommand.CanExecute(null))
+                vm.ScanBarcodeCommand.Execute(null);
+            e.Handled = true;
+        }
+        else if (e.Key == Key.Down)
+        {
+            if (SearchPopup.IsOpen && SearchGrid.Items.Count > 0)
+            {
+                SearchGrid.Focus();
+                SearchGrid.SelectedIndex = 0;
+                e.Handled = true;
+            }
+        }
+    }
+
+    private void SearchInput_TextChanged(object sender, TextChangedEventArgs e)
+    {
+        if (DataContext is not BillingCounterViewModel vm) return;
+        if (sender is TextBox tb)
+            vm.SearchMedicineCommand.Execute(tb.Text);
+    }
+
+    private void SearchGrid_DoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (DataContext is not BillingCounterViewModel vm) return;
+        if (sender is DataGrid dg && dg.SelectedItem is MedicineSearchResult r)
+            vm.AddSearchResultCommand.Execute(r);
+    }
+
+    private void SearchGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter)
+        {
+            if (DataContext is not BillingCounterViewModel vm) return;
+            if (SearchGrid.SelectedItem is MedicineSearchResult r)
+            {
+                vm.AddSearchResultCommand.Execute(r);
+                BarcodeTextBox.Focus();
+                e.Handled = true;
+            }
+        }
+        else if (e.Key == Key.Escape)
+        {
+            BarcodeTextBox.Focus();
+            if (DataContext is not BillingCounterViewModel vm) return;
+            vm.IsSearchPopupOpen = false;
+            e.Handled = true;
+        }
+    }
+
+    private void SuppliersGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is DataGrid grid && grid.SelectedItem is not null)
+        {
+            grid.ScrollIntoView(grid.SelectedItem);
+        }
+    }
+
+    private async void LoadDraftButton_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button btn) return;
+        
+        if (DataContext is not BillingCounterViewModel vm)
+        {
+            MessageBox.Show("DataContext is not BillingCounterViewModel");
+            return;
+        }
+
+        if (btn.Tag is null)
+        {
+            vm.StatusBanner = "Error: Button Tag is null!";
+            return;
+        }
+
+        if (btn.Tag is not POSAI.Data.Services.DraftInvoiceDto draft)
+        {
+            vm.StatusBanner = $"Error: Button Tag is type {btn.Tag.GetType().FullName}, not DraftInvoiceDto";
+            return;
+        }
+
+        vm.StatusBanner = $"Loading draft: {draft.InvoiceNo}...";
+        try
+        {
+            await vm.MissingFeatures.LoadDraftAsync(draft);
+        }
+        catch (Exception ex)
+        {
+            vm.StatusBanner = $"Exception calling LoadDraftAsync: {ex.Message}";
+        }
+    }
+}

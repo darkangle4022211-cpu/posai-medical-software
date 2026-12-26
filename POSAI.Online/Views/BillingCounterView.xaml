@@ -1,0 +1,732 @@
+<UserControl x:Class="POSAI.App.Views.BillingCounterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:POSAI.App.ViewModels"
+             xmlns:core="clr-namespace:POSAI.Core.DTOs;assembly=POSAI.Core"
+             xmlns:domain="clr-namespace:POSAI.Core.Domain;assembly=POSAI.Core"
+             d:DataContext="{d:DesignInstance Type=vm:BillingCounterViewModel}"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d"
+             Background="Transparent">
+
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+    </UserControl.Resources>
+
+    <UserControl.InputBindings>
+        <!-- Modifiers="Alt" mapping requested by architect blueprint -->
+        <KeyBinding Key="F2" Modifiers="Alt" Command="{Binding MissingFeatures.OpenRefusedSaleModalCommand}" CommandParameter="{Binding BarcodeInput}"/>
+        <KeyBinding Key="F6" Modifiers="Alt" Command="{Binding MissingFeatures.FindGenericSubstitutionsCommand}"/>
+        <KeyBinding Key="F7" Modifiers="Alt" Command="{Binding MissingFeatures.OpenAlertEditModalCommand}"/>
+        <KeyBinding Key="F8" Modifiers="Alt" Command="{Binding MissingFeatures.SaveAsDraftCommand}"/>
+        <KeyBinding Key="F3" Modifiers="Alt" Command="{Binding MissingFeatures.PrintBarcodeLabelCommand}"/>
+    </UserControl.InputBindings>
+
+    <Grid>
+        <!-- ==================== Primary Application Grid ==================== -->
+        <Grid Margin="16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="340"/>
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- ==================== Header: Modern Command Bar ==================== -->
+            <Border Grid.Row="0" Grid.Column="0" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    Padding="14,10" CornerRadius="8" Margin="0,0,0,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    
+                    <DockPanel Grid.Column="0" VerticalAlignment="Center">
+                        <TextBlock Text="🔍" FontSize="16" Foreground="{DynamicResource Brush.Accent}" VerticalAlignment="Center" Margin="4,0,10,0"/>
+                        <TextBox x:Name="BarcodeTextBox"
+                                 Style="{StaticResource TextBox.Scanner}"
+                                 FontSize="14" FontWeight="SemiBold"
+                                 Text="{Binding BarcodeInput, UpdateSourceTrigger=PropertyChanged, Delay=50}"
+                                 KeyDown="BarcodeTextBox_KeyDown"
+                                 Tag="Scan medicine barcode or type name (Press F3 to search)..."/>
+                    </DockPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Border Background="{DynamicResource Brush.SurfaceAlt}" Padding="12,6" CornerRadius="20" Margin="0,0,10,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="👤" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock Text="{Binding Customer.Name, FallbackValue='Walk-in Customer'}"
+                                           Style="{StaticResource Text.Body}" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Button Content="Link Phone 📱" 
+                                Style="{StaticResource Button.Secondary}"
+                                Padding="12,6" FontSize="12"
+                                Command="{Binding ShowMobileLinkCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- ==================== Left: Expanded Main Cart DataGrid & Lower Stage ==================== -->
+            <Grid Grid.Row="1" Grid.Column="0" Margin="0,0,12,0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Scanned Mobile Image Preview Banner -->
+                <Border Grid.Row="0"
+                        Visibility="{Binding IsScannedImageVisible, Converter={StaticResource BoolToVisConverter}}"
+                        Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Accent}"
+                        BorderThickness="1.5"
+                        CornerRadius="8"
+                        Padding="12,8"
+                        Margin="0,0,0,10">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- Thumbnail of the received phone camera image -->
+                        <Border Grid.Column="0" Width="85" Height="85" CornerRadius="6" Background="#0f172a" ClipToBounds="True" Margin="0,0,12,0" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1">
+                            <Image Source="{Binding ScannedImageSource}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                        </Border>
+
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                <TextBlock Text="📱 Scanned Invoice / Prescription" FontWeight="Bold" FontSize="13" Foreground="{DynamicResource Brush.Accent}"/>
+                                <ProgressBar IsIndeterminate="True" Width="80" Height="4" Margin="12,0,0,0" VerticalAlignment="Center"
+                                             Visibility="{Binding IsOcrProcessing, Converter={StaticResource BoolToVisConverter}}"/>
+                            </StackPanel>
+                            <TextBlock Text="{Binding StatusBanner}" FontSize="12" Foreground="{DynamicResource Brush.Text}" TextWrapping="Wrap"/>
+                        </StackPanel>
+
+                        <Button Grid.Column="2" Content="✕ Close" Style="{StaticResource Button.Secondary}"
+                                Height="28" Padding="10,2" FontSize="11" VerticalAlignment="Center"
+                                Command="{Binding DismissScannedImageCommand}"/>
+                    </Grid>
+                </Border>
+
+                <!-- Upper Cart DataGrid -->
+                <Border Grid.Row="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="2">
+                    <DataGrid Style="{StaticResource DataGrid.Default}"
+                               ItemsSource="{Binding Lines}"
+                               SelectedItem="{Binding SelectedLine, Mode=TwoWay}"
+                               x:Name="CartGrid">
+                        <DataGrid.Resources>
+                            <Style TargetType="TextBox">
+                                <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                            </Style>
+                        </DataGrid.Resources>
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow">
+                                <Setter Property="Background" Value="{DynamicResource Brush.Surface}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding IsUnmatchedItem}" Value="True">
+                                        <Setter Property="Background" Value="#dc2626"/>
+                                        <Setter Property="Foreground" Value="#ffffff"/>
+                                    </DataTrigger>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.CellStyle>
+                            <Style TargetType="DataGridCell">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                  <Setter Property="BorderThickness" Value="0"/>
+                                  <Setter Property="Padding" Value="12,8"/>
+                                  <Setter Property="VerticalAlignment" Value="Center"/>
+                                  <Style.Triggers>
+                                      <DataTrigger Binding="{Binding IsUnmatchedItem}" Value="True">
+                                          <Setter Property="Foreground" Value="#ffffff"/>
+                                      </DataTrigger>
+                                    <Trigger Property="IsSelected" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                    </Trigger>
+                                    <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                        <Setter Property="Background" Value="{DynamicResource Brush.Hover}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource Brush.Text}"/>
+                                    </Trigger>
+                                </Style.Triggers>
+                            </Style>
+                        </DataGrid.CellStyle>
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Medicine Item" Binding="{Binding MedicineName}" Width="*"/>
+                            <DataGridTextColumn Header="Qty" Binding="{Binding Quantity, StringFormat={}{0:N0}}" Width="80"/>
+                            <DataGridTextColumn Header="Unit Price" Binding="{Binding UnitPrice, StringFormat={}{0:N2}}" Width="110"/>
+                            <DataGridTextColumn Header="Tax %" Binding="{Binding TaxRatePct, StringFormat={}{0:0.##}}" Width="80"/>
+                            <DataGridTextColumn Header="Line Total" Binding="{Binding LineTotal, Converter={StaticResource Currency}}" Width="120" IsReadOnly="True"/>
+                            <DataGridTemplateColumn Header="" Width="60">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="×"
+                                                Style="{StaticResource Button.Danger}"
+                                                Padding="6,2" Height="26" Width="26"
+                                                Command="{Binding DataContext.RemoveLineCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                CommandParameter="{Binding}"/>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Border>
+                <!-- Search-results pop-up (F3) -->
+                <Popup x:Name="SearchPopup" PlacementTarget="{Binding ElementName=BarcodeTextBox}"
+                       Placement="Bottom" StaysOpen="False" Width="640" Height="320"
+                       IsOpen="{Binding IsSearchPopupOpen}">
+                    <Border Background="{DynamicResource Brush.Surface}"
+                            BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="1">
+                        <DockPanel>
+                            <TextBox DockPanel.Dock="Top" x:Name="SearchInput"
+                                     Style="{StaticResource TextBox.Default}"
+                                     TextChanged="SearchInput_TextChanged"
+                                     Tag="Search medicines..."/>
+                            <DataGrid ItemsSource="{Binding SearchResults}"
+                                      Style="{StaticResource DataGrid.Default}"
+                                      MouseDoubleClick="SearchGrid_DoubleClick"
+                                      PreviewKeyDown="SearchGrid_PreviewKeyDown"
+                                      x:Name="SearchGrid">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="Barcode" Binding="{Binding Barcode}" Width="120"/>
+                                    <DataGridTextColumn Header="Stock"
+                                                        Binding="{Binding AvailableOnHand, StringFormat={}{0:N0}}"
+                                                        Width="70">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock" BasedOn="{StaticResource Text.Body}">
+                                                <Setter Property="Foreground"
+                                                        Value="{Binding AvailableOnHand, Converter={StaticResource StockLevelToColor}}"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="MRP"
+                                                        Binding="{Binding MRP, StringFormat={}{0:N2}}"
+                                                        Width="80"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </Border>
+                </Popup>
+
+                <!-- Lower Portion of the Cart Stage: Revealed Module Toolbar (3x3 Grid, 9/9 Slots Filled) + AI Clinical Advisory Box -->
+                <Grid Grid.Row="2" Margin="0,12,0,0">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="290"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left: Revealed All 9 Business Module Action Buttons (Perfect 3x3 Grid, Zero Empty Slots) -->
+                    <Border Grid.Column="0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,12,0">
+                        <StackPanel>
+                            <TextBlock Text="⚡ MODULE SHORTCUTS &amp; ACTIONS" Style="{StaticResource Text.Muted}" FontSize="14" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <UniformGrid Rows="3" Columns="3">
+                                <Button Content="Refused (Alt+F2)" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.OpenRefusedSaleModalCommand}" CommandParameter="{Binding BarcodeInput}"/>
+                                <Button Content="Substitutes (Alt+F6)" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.FindGenericSubstitutionsCommand}"/>
+                                <Button Content="Edit Alert (Alt+F7)" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.OpenAlertEditModalCommand}"/>
+                                <Button Content="Save Draft (Alt+F8)" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.SaveAsDraftCommand}"/>
+                                <Button Content="Print Label (Alt+F3)" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.PrintBarcodeLabelCommand}"/>
+                                <Button Content="Daily Expenses" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.OpenExpenseModalCommand}"/>
+                                <Button Content="Suppliers Ledger" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.OpenSuppliersDrawerCommand}"/>
+                                <Button Content="Purchase Returns" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.OpenPurchaseReturnModalCommand}"/>
+                                <Button Content="Shortages Register" FontSize="13" Padding="4,2" Style="{StaticResource Button.Secondary}" Height="42" Margin="2" Command="{Binding MissingFeatures.OpenShortageDrawerCommand}"/>
+                            </UniformGrid>
+                        </StackPanel>
+                    </Border> 
+                    <!-- Right of Lower Cart Stage: AI Clinical Advisory Box -->
+                    <Border Grid.Column="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="10">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Background="{StaticResource Brush.SidebarHeaderGradient}" Padding="8,5" CornerRadius="6" Margin="0,0,0,6">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xf0e7;" FontSize="12" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                    <TextBlock Text="AI Clinical Advisory (Mistral)" Foreground="White" FontWeight="Bold" FontSize="14"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Button DockPanel.Dock="Bottom" Content="&#xf0e7; Add All AI Alternatives"
+                                    Style="{StaticResource Button.Primary}"
+                                    Command="{Binding AddAllAlternativesCommand}"
+                                    Visibility="{Binding HasAlternatives, Converter={StaticResource BoolToVisConverter}}"
+                                    Margin="0,6,0,0" Height="28" FontSize="13" FontWeight="Bold"/>
+
+                            <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="85">
+                                <ItemsControl ItemsSource="{Binding Alternatives}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="{x:Type core:GenericAlternative}">
+                                            <Border Background="#1E293B" BorderBrush="#4ADE80" BorderThickness="1.5"
+                                                    CornerRadius="6" Padding="8" Margin="0,0,0,6">
+                                                <Border.Effect>
+                                                    <DropShadowEffect Color="#4ADE80" BlurRadius="5" ShadowDepth="0" Opacity="0.3"/>
+                                                </Border.Effect>
+                                                <StackPanel>
+                                                    <TextBlock Text="{Binding Name}" Style="{StaticResource Text.Body}" FontWeight="Black" Foreground="#4ADE80" FontSize="16" Margin="0,0,0,2"/>
+                                                    <TextBlock Text="{Binding Composition}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" FontSize="13" Foreground="#94A3B8" FontStyle="Italic" Margin="0,0,0,4"/>
+                                                    <TextBlock Text="{Binding Reason}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" FontSize="12" Foreground="#CBD5E1" Margin="0,0,0,2"/>
+                                                    <TextBlock Text="{Binding StrengthForm}" Style="{StaticResource Text.Muted}" TextWrapping="Wrap" FontSize="11" Foreground="#94A3B8"/>
+                                                </StackPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
+                        </DockPanel>
+                    </Border>
+                </Grid>
+            </Grid>
+
+            <!-- ==================== Right Column: Clean Checkout Pane ==================== -->
+            <Grid Grid.Row="1" Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Hero Checkout Card -->
+                <Border Grid.Row="0" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="16" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="TOTAL AMOUNT DUE" Style="{StaticResource Text.Muted}" FontSize="14" FontWeight="Bold"/>
+                        <TextBlock Text="{Binding GrandTotal, Converter={StaticResource Currency}}"
+                                   FontSize="32" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}" Margin="0,4,0,12"/>
+
+                        <!-- Big Emerald PAY NOW (F4) Button -->
+                        <Button Content="💳 PAY NOW (F4)"
+                                Style="{StaticResource Button.Success}"
+                                FontSize="16" FontWeight="Bold" Height="46"
+                                Command="{Binding PayCommand}"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Payment Breakdown Card -->
+                <Border Grid.Row="1" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="8" Padding="14" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        
+                        <!-- Subtotal -->
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Subtotal" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="{Binding Subtotal, Converter={StaticResource Currency}}"
+                                   Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                        
+                        <!-- Tax -->
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Tax" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="{Binding TaxTotal, Converter={StaticResource Currency}}"
+                                   Foreground="{DynamicResource Brush.Text}" FontWeight="SemiBold" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                        
+                        <!-- Paid -->
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Paid" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                        <TextBox Grid.Row="2" Grid.Column="1" Style="{StaticResource TextBox.Default}" Width="120" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,4"
+                                 Text="{Binding PaidAmount, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}"/>
+                        
+                        <!-- Due -->
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Due" Foreground="{DynamicResource Brush.Text}" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="{Binding BalanceDue, Converter={StaticResource Currency}}"
+                                   FontWeight="Bold" Foreground="{DynamicResource Brush.Warning}" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,4,0,4"/>
+                    </Grid>
+                </Border>
+
+                <!-- Primary Action Controls Grid (2x2) -->
+                <UniformGrid Grid.Row="2" Rows="2" Columns="2" Margin="0,0,0,12">
+                    <Button Content="⏸️ Hold (F2)"   Style="{StaticResource Button.Secondary}" Height="36" Margin="0,0,4,4" Command="{Binding HoldBillCommand}"/>
+                    <Button Content="🔍 Search (F3)" Style="{StaticResource Button.Secondary}" Height="36" Margin="4,0,0,4" Command="{Binding SearchMedicineCommand}" CommandParameter=""/>
+                    <Button Content="🖨️ Reprint (F5)" Style="{StaticResource Button.Secondary}" Height="36" Margin="0,4,4,0" Command="{Binding ReprintLastCommand}"/>
+                    <Button Content="🗑️ Clear Cart"   Style="{StaticResource Button.Danger}" Height="36" Margin="4,4,0,0" Command="{Binding ClearCartCommand}"/>
+                </UniformGrid>
+
+                <!-- Official Axovion.io Corporate Branding Card -->
+                <Border Grid.Row="3" Background="{DynamicResource Brush.Surface}"
+                        BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                        CornerRadius="10" Padding="12,8" Margin="0,0,0,4" VerticalAlignment="Stretch">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1.4*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- LEFT COLUMN: Stylish Typography & Interactive Button -->
+                        <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <!-- Eyebrow -->
+                            <TextBlock Text="⚡ A PRODUCTION OF" FontSize="9" FontWeight="Bold" Foreground="#38BDF8" Margin="0,0,0,1"/>
+
+                            <!-- Brand Name -->
+                            <TextBlock Text="AXOVION.IO" FontSize="18" FontWeight="Black" Foreground="{DynamicResource Brush.Text}" Margin="0,0,0,1"/>
+
+                            <!-- Slogan -->
+                            <TextBlock Text="Automate To Win • AI Agency" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Brush.TextMuted}" Margin="0,0,0,6"/>
+
+                            <!-- Interactive Web Link Button -->
+                            <Button Content="🌐 Visit axovion.io ➔"
+                                    Style="{StaticResource Button.Secondary}"
+                                    Command="{Binding OpenAxovionWebsiteCommand}"
+                                    Foreground="#38BDF8" FontWeight="Bold" FontSize="14"
+                                    Height="26" Padding="10,0"
+                                    HorizontalAlignment="Left"
+                                    ToolTip="Click to open https://axovion.io in browser"/>
+                        </StackPanel>
+
+                        <!-- RIGHT COLUMN: Logo Fills the Box Completely -->
+                        <Border Grid.Column="1" Background="#0A0A0F" CornerRadius="8" Padding="4" VerticalAlignment="Stretch">
+                            <Image Source="pack://application:,,,/POSAI.Online;component/Assets/axovion_logo.jpg"
+                                   Stretch="Uniform"
+                                   RenderOptions.BitmapScalingMode="HighQuality"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <!-- ==================== Status banner ==================== -->
+            <Border Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Background="{DynamicResource Brush.Surface}"
+                    BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1"
+                    Margin="0,12,0,0" Padding="10,6" CornerRadius="6">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="🟢 " FontSize="12" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding StatusBanner, FallbackValue='Ready. Scan a barcode or press F3 to search.'}"
+                               Foreground="{DynamicResource Brush.Text}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ========================================================================= -->
+        <!--  VISUAL OVERLAYS (MODALS & DRAWERS) FOR NINE MISSING MODULES              -->
+        <!-- ========================================================================= -->
+
+        <!-- A. Red Alert Banner (Feature 3) -->
+        <Border VerticalAlignment="Top" HorizontalAlignment="Stretch" Background="#FFD2D2" BorderBrush="#D8000C" BorderThickness="0,0,0,2" Padding="12" Margin="0"
+                Visibility="{Binding MissingFeatures.IsAlertBannerVisible, Converter={StaticResource BoolToVisConverter}}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" Grid.Column="0">
+                    <TextBlock Text="⚠️ ALERT: " FontWeight="Bold" Foreground="#D8000C" FontSize="14" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding MissingFeatures.ActiveAlertMessage}" Foreground="#D8000C" FontSize="14" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="Dismiss" Style="{StaticResource Button.Danger}" Padding="12,4" Command="{Binding MissingFeatures.DismissAlertCommand}"/>
+            </Grid>
+        </Border>
+
+        <!-- B. Refused / Missed Sales Logger Modal (Feature 1) -->
+        <Grid Visibility="{Binding MissingFeatures.IsRefusedSaleModalOpen, Converter={StaticResource BoolToVisConverter}}" Background="#80000000">
+            <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" CornerRadius="8" Width="400" Height="Auto" MinHeight="250" MaxHeight="450" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Log Refused / Missed Sale" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,0,0,15"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Medicine Name / Barcode:" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.RefusedSaleSearchText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                            <TextBlock Text="Quantity Requested:" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.RefusedSaleQty, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Save (Enter)" Style="{StaticResource Button.Success}" Margin="0,0,5,0" Command="{Binding MissingFeatures.SaveRefusedSaleCommand}"/>
+                        <Button Grid.Column="1" Content="Cancel" Style="{StaticResource Button.Danger}" Margin="5,0,0,0" Command="{Binding MissingFeatures.CancelRefusedSaleCommand}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- C. Item Alert Edit Modal (Feature 3) -->
+        <Grid Visibility="{Binding MissingFeatures.IsAlertEditModalOpen, Converter={StaticResource BoolToVisConverter}}" Background="#80000000">
+            <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" CornerRadius="8" Width="400" Height="Auto" MinHeight="250" MaxHeight="450" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Edit Medicine Alert Note" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Medicine Name:" Style="{StaticResource Text.Muted}" Margin="0,0,0,2"/>
+                            <TextBlock Text="{Binding MissingFeatures.AlertEditMedName}" Style="{StaticResource Text.Body}" FontWeight="Bold" Margin="0,0,0,10"/>
+                            <TextBlock Text="Alert Note Text (Empty to clear):" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.AlertNoteText, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Save Alert" Style="{StaticResource Button.Success}" Margin="0,0,5,0" Command="{Binding MissingFeatures.SaveAlertNoteCommand}"/>
+                        <Button Grid.Column="1" Content="Cancel" Style="{StaticResource Button.Danger}" Margin="5,0,0,0" Command="{Binding MissingFeatures.CancelAlertEditCommand}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- D. Store Expense Logger Modal (Feature 7) -->
+        <Grid Visibility="{Binding MissingFeatures.IsExpenseModalOpen, Converter={StaticResource BoolToVisConverter}}" Background="#80000000">
+            <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" CornerRadius="8" Width="780" Height="350" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="280"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Left Column: Input Form -->
+                    <Grid Grid.Column="0">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Grid.Row="0" Text="Log Store / Petty Expense" Style="{StaticResource Text.H2}" Margin="0,0,0,10"/>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                            <StackPanel Margin="0,0,8,0">
+                                <TextBlock Text="Category (e.g. Tea, Rent, Wages):" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.ExpenseCategory, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                                <TextBlock Text="Amount (Rs.):" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.ExpenseAmount, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                                <TextBlock Text="Description:" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.ExpenseDescription, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,10"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                        <Grid Grid.Row="2">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="Save Expense" Style="{StaticResource Button.Success}" Margin="0,0,5,0" Command="{Binding MissingFeatures.SaveExpenseCommand}"/>
+                            <Button Grid.Column="1" Content="Close" Style="{StaticResource Button.Danger}" Margin="5,0,0,0" Command="{Binding MissingFeatures.CancelExpenseCommand}"/>
+                        </Grid>
+                    </Grid>
+
+                    <!-- Right Column: Recent Expenses History -->
+                    <DockPanel Grid.Column="1" Margin="20,0,0,0">
+                        <TextBlock Text="Recent Daily Expenses" Style="{StaticResource Text.H2}" DockPanel.Dock="Top" Margin="0,0,0,10"/>
+                        <DataGrid ItemsSource="{Binding MissingFeatures.RecentExpenses}" AutoGenerateColumns="False" IsReadOnly="True" Style="{StaticResource DataGrid.Default}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="110"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="90"/>
+                                <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*"/>
+                                <DataGridTextColumn Header="Date" Binding="{Binding ExpenseDate, StringFormat={}{0:yyyy-MM-dd HH:mm}}" Width="120"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- E. Purchase Return Modal (Feature 8) -->
+        <Grid Visibility="{Binding MissingFeatures.IsPurchaseReturnModalOpen, Converter={StaticResource BoolToVisConverter}}" Background="#80000000">
+            <Border Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Accent}" BorderThickness="2" CornerRadius="8" Width="550" Height="Auto" MinHeight="350" MaxHeight="550" HorizontalAlignment="Center" VerticalAlignment="Center" Padding="20">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="Log Purchase Return to Supplier" Style="{StaticResource Text.H2}" HorizontalAlignment="Center" Margin="0,0,0,15"/>
+                    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,0,10">
+                        <StackPanel Margin="0,0,8,0">
+                            <TextBlock Text="Select Supplier:" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding MissingFeatures.SuppliersList}" SelectedItem="{Binding MissingFeatures.SelectedReturnSupplier}" DisplayMemberPath="Name" Margin="0,0,0,12" Height="36" Style="{StaticResource ComboBox.Default}"/>
+                            
+                            <TextBlock Text="Select Medicine Item:" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <ComboBox ItemsSource="{Binding MissingFeatures.AvailableMedicinesList}" SelectedItem="{Binding MissingFeatures.SelectedReturnMedicine}" DisplayMemberPath="Name" Margin="0,0,0,12" Height="36" Style="{StaticResource ComboBox.Default}"/>
+
+                            <Grid Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,6,0">
+                                    <TextBlock Text="Return Qty:" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                    <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.ReturnQty, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="6,0,0,0">
+                                    <TextBlock Text="Refund Amount (Rs.):" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                                    <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.ReturnRefundAmount, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Reason for Return (e.g. Expired, Damaged):" Style="{StaticResource Text.Muted}" Margin="0,0,0,4"/>
+                            <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.ReturnReason, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,12"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Grid Grid.Row="2" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" Content="Submit Return" Style="{StaticResource Button.Success}" Margin="0,0,5,0" Command="{Binding MissingFeatures.SavePurchaseReturnCommand}"/>
+                        <Button Grid.Column="1" Content="Cancel" Style="{StaticResource Button.Danger}" Margin="5,0,0,0" Command="{Binding MissingFeatures.CancelPurchaseReturnCommand}"/>
+                    </Grid>
+                </Grid>
+            </Border>
+        </Grid>
+
+        <!-- F. Suppliers Ledger Drawer (Feature 6) -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="520" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="2,0,0,0"
+                Visibility="{Binding MissingFeatures.IsSuppliersDrawerOpen, Converter={StaticResource BoolToVisConverter}}">
+            <DockPanel Margin="16">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Supplier Ledgers &amp; Accounts" Style="{StaticResource Text.H2}" VerticalAlignment="Center"/>
+                    <Button Content="✖" HorizontalAlignment="Right" Style="{StaticResource Button.Danger}" Padding="6,2" Command="{Binding MissingFeatures.CloseSuppliersDrawerCommand}"/>
+                </Grid>
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Select Supplier to view running balance and record payment:" Style="{StaticResource Text.Muted}"/>
+                </Grid>
+                <ComboBox DockPanel.Dock="Top" ItemsSource="{Binding MissingFeatures.SuppliersList}" SelectedItem="{Binding MissingFeatures.SelectedSupplier}" DisplayMemberPath="Name" Margin="0,0,0,12" Height="36" Style="{StaticResource ComboBox.Default}"/>
+
+                <StackPanel DockPanel.Dock="Bottom" Visibility="{Binding MissingFeatures.SelectedSupplier, Converter={StaticResource NullToVis}}" Margin="0,12,0,0">
+                    <Border Background="{DynamicResource Brush.SurfaceAlt}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,0,10">
+                        <StackPanel>
+                            <TextBlock Text="Pay Supplier Account" Style="{StaticResource Text.H2}" Margin="0,0,0,8"/>
+                            <Grid Margin="0,0,0,8">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,4,0">
+                                    <TextBlock Text="Payment (Rs.):" Style="{StaticResource Text.Muted}"/>
+                                    <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.PaymentAmountInput, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="4,0,0,0">
+                                    <TextBlock Text="Note / Reference:" Style="{StaticResource Text.Muted}"/>
+                                    <TextBox Style="{StaticResource TextBox.Default}" Text="{Binding MissingFeatures.PaymentNotesInput, UpdateSourceTrigger=PropertyChanged}"/>
+                                </StackPanel>
+                            </Grid>
+                            <Button Content="Record Payment to Supplier" Style="{StaticResource Button.Success}" Command="{Binding MissingFeatures.RecordSupplierPaymentCommand}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <Grid Visibility="{Binding MissingFeatures.SelectedSupplier, Converter={StaticResource NullToVis}}">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+                    
+                    <Grid Grid.Row="0" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Current Account Balance:" Style="{StaticResource Text.Body}" FontWeight="Bold"/>
+                        <TextBlock Grid.Column="1" Text="{Binding MissingFeatures.SelectedSupplierBalance, StringFormat={}{0:N2}}" Style="{StaticResource Text.Body}" FontWeight="Bold" Foreground="{DynamicResource Brush.Accent}"/>
+                    </Grid>
+
+                    <DataGrid Grid.Row="1" ItemsSource="{Binding MissingFeatures.SuppliersList}" AutoGenerateColumns="False" IsReadOnly="True" Style="{StaticResource DataGrid.Default}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Supplier" Binding="{Binding Name}" Width="*"/>
+                            <DataGridTextColumn Header="Phone" Binding="{Binding Phone}" Width="100"/>
+                            <DataGridTextColumn Header="Balance" Binding="{Binding CurrentBalance, StringFormat={}{0:N2}}" Width="90"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <DockPanel Grid.Row="2" Visibility="{Binding MissingFeatures.SelectedSupplier, Converter={StaticResource NullToVis}}" Margin="0,5,0,0">
+                        <TextBlock Text="Ledger History (Payments &amp; Returns)" Style="{StaticResource Text.Muted}" DockPanel.Dock="Top" Margin="0,0,0,5"/>
+                        <DataGrid ItemsSource="{Binding MissingFeatures.SelectedSupplierTransactions}" AutoGenerateColumns="False" IsReadOnly="True" Style="{StaticResource DataGrid.Default}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Type" Binding="{Binding TransactionType}" Width="80"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount, StringFormat={}{0:N2}}" Width="90"/>
+                                <DataGridTextColumn Header="New Bal" Binding="{Binding RunningBalance, StringFormat={}{0:N2}}" Width="100"/>
+                                <DataGridTextColumn Header="Date" Binding="{Binding Timestamp}" Width="*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <!-- I. Shortages / Demand Drawer (Feature 9) -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="450" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="2,0,0,0"
+                Visibility="{Binding MissingFeatures.IsShortageDrawerOpen, Converter={StaticResource BoolToVisConverter}}">
+            <DockPanel Margin="16">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="Shortage &amp; Demand Register" Style="{StaticResource Text.H2}" VerticalAlignment="Center"/>
+                    <Button Content="✖" HorizontalAlignment="Right" Style="{StaticResource Button.Danger}" Padding="6,2" Command="{Binding MissingFeatures.CloseShortageDrawerCommand}"/>
+                </Grid>
+                <TextBlock DockPanel.Dock="Top" Text="Auto-generated restock orders based on reorder levels and customer refused logs." Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <DataGrid ItemsSource="{Binding MissingFeatures.ShortageDemands}" AutoGenerateColumns="False" IsReadOnly="True" Style="{StaticResource DataGrid.Default}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Medicine" Binding="{Binding MedicineName}" Width="*"/>
+                        <DataGridTextColumn Header="Generic Formula" Binding="{Binding Composition}" Width="110"/>
+                        <DataGridTextColumn Header="Safety Limit" Binding="{Binding ReorderLevel}" Width="70"/>
+                        <DataGridTextColumn Header="In Stock" Binding="{Binding TotalOnHand}" Width="60"/>
+                        <DataGridTextColumn Header="Refused Qty" Binding="{Binding RefusedQtyRequested}" Width="70"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+
+        <!-- J. Saved Drafts / Quotations Drawer (Feature 4 — Alt+F8) -->
+        <Border HorizontalAlignment="Right" VerticalAlignment="Stretch" Width="500" Background="{DynamicResource Brush.Surface}" BorderBrush="{DynamicResource Brush.Border}" BorderThickness="2,0,0,0"
+                Visibility="{Binding MissingFeatures.IsDraftsDrawerOpen, Converter={StaticResource BoolToVisConverter}}">
+            <DockPanel Margin="16">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,12">
+                    <TextBlock Text="📋 Saved Drafts &amp; Quotations" Style="{StaticResource Text.H2}" VerticalAlignment="Center"/>
+                    <Button Content="✖" HorizontalAlignment="Right" Style="{StaticResource Button.Danger}" Padding="6,2" Command="{Binding MissingFeatures.CloseDraftsDrawerCommand}"/>
+                </Grid>
+                <TextBlock DockPanel.Dock="Top" Text="Select a saved draft to load it back into the billing cart. Drafts are auto-saved when you press Alt+F8 with items in cart." Style="{StaticResource Text.Muted}" TextWrapping="Wrap" Margin="0,0,0,12"/>
+                <DataGrid DockPanel.Dock="Top" ItemsSource="{Binding MissingFeatures.DraftInvoices}" AutoGenerateColumns="False" IsReadOnly="True" Style="{StaticResource DataGrid.Default}"
+                          SelectedItem="{Binding MissingFeatures.SelectedDraft}" SelectionMode="Single">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Invoice #" Binding="{Binding InvoiceNo}" Width="90"/>
+                        <DataGridTextColumn Header="Customer" Binding="{Binding CustomerName}" Width="*"/>
+                        <DataGridTextColumn Header="Total" Binding="{Binding GrandTotal, StringFormat={}{0:N2}}" Width="80"/>
+                        <DataGridTextColumn Header="Date" Binding="{Binding InvoiceDate}" Width="130"/>
+                        <DataGridTemplateColumn Header="Action" Width="70">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="Load" Style="{StaticResource Button.Primary}" Padding="8,2" FontSize="10" Height="26"
+                                            Tag="{Binding}" Click="LoadDraftButton_Click"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>
+
+
+
